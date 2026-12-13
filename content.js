@@ -42,6 +42,8 @@
         "input-container",
         "code-block",
         "table:not(.roomy-table)",
+        ".table-container",
+        ".table-wrapper",
         // Gemini pins each markdown child (~708px) with native @scope rules.
         // Scoped to the thread: .md-content also exists in canvas / side panels.
         "model-response .md-content > *",
@@ -71,6 +73,7 @@
     root.toggleAttribute("data-roomy-zebra", settings.zebra);
     root.toggleAttribute("data-roomy-wrap", settings.wrapCode);
     root.toggleAttribute("data-roomy-space", settings.tableSpace);
+    root.toggleAttribute("data-roomy-table-fit", settings.tableFit);
     if (!settings.tableTools) hideToolbar();
     try { localStorage.setItem(CACHE_KEY, JSON.stringify(settings)); } catch (_) {}
   }
@@ -227,6 +230,18 @@
     expand.title = "Open this table full-screen (sticky header, frozen first column)";
     tb.appendChild(expand);
 
+    const stretch = el("button", "", "↔ Stretch");
+    stretch.type = "button";
+    stretch.dataset.act = "stretch";
+    stretch.title = "Toggle full width stretch for this table in the chat";
+    tb.appendChild(stretch);
+
+    const nowrap = el("button", "", "⇄ No wrap");
+    nowrap.type = "button";
+    nowrap.dataset.act = "nowrap";
+    nowrap.title = "Prevent cell text from wrapping onto multiple lines";
+    tb.appendChild(nowrap);
+
     for (const [key, f] of Object.entries(FORMATS)) {
       const b = el("button", "", f.label);
       b.type = "button";
@@ -238,8 +253,19 @@
     tb.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-act]");
       if (!btn || !activeTable) return;
-      if (btn.dataset.act === "expand") openExpanded(activeTable);
-      else copyAs(btn.dataset.act, tableToMatrix(activeTable), btn);
+      if (btn.dataset.act === "expand") {
+        openExpanded(activeTable);
+      } else if (btn.dataset.act === "stretch") {
+        const on = activeTable.classList.toggle("roomy-table-stretch");
+        btn.classList.toggle("active", on);
+        place();
+      } else if (btn.dataset.act === "nowrap") {
+        const on = activeTable.classList.toggle("roomy-table-nowrap");
+        btn.classList.toggle("active", on);
+        place();
+      } else {
+        copyAs(btn.dataset.act, tableToMatrix(activeTable), btn);
+      }
     });
     tb.addEventListener("mouseenter", () => clearTimeout(hideTimer));
     tb.addEventListener("mouseleave", scheduleHide);
@@ -279,6 +305,10 @@
     if (overlay || !settings.tableTools) return;
     if (!tb) buildToolbar();
     activeTable = table;
+    const stretchBtn = tb.querySelector('button[data-act="stretch"]');
+    if (stretchBtn) stretchBtn.classList.toggle("active", table.classList.contains("roomy-table-stretch"));
+    const nowrapBtn = tb.querySelector('button[data-act="nowrap"]');
+    if (nowrapBtn) nowrapBtn.classList.toggle("active", table.classList.contains("roomy-table-nowrap"));
     tb.hidden = false;
     place();
   }

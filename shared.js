@@ -22,7 +22,7 @@ const ROOMY = (() => {
 
   const CUSTOM_MIN = 600;
   const CUSTOM_MAX = 2400;
-  const DEFAULTS = { mode: "wide", customPx: 1100, tableTools: true, zebra: true, wrapCode: false, tableSpace: true };
+  const DEFAULTS = { mode: "wide", customPx: 1100, tableTools: true, zebra: true, wrapCode: false, tableSpace: true, tableFit: true };
 
   function siteFromUrl(url) {
     for (const id of SITE_IDS) if (SITES[id].url.test(url || "")) return id;
@@ -40,6 +40,7 @@ const ROOMY = (() => {
     s.zebra = !!s.zebra;
     s.wrapCode = !!s.wrapCode;
     s.tableSpace = !!s.tableSpace;
+    s.tableFit = !!s.tableFit;
     return s;
   }
 

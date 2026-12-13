@@ -37,7 +37,24 @@ html:not([data-roomy-mode="normal"]) [data-roomy-col] {
   white-space: nowrap;
 }
 .roomy-tb button:hover { background: rgba(255, 255, 255, 0.14); }
+.roomy-tb button.active {
+  background: var(--roomy-accent);
+  color: #fff;
+  font-weight: 600;
+}
 .roomy-tb button:focus-visible { outline: 2px solid var(--roomy-accent); }
+
+/* In-page table stretched / no-wrap classes toggled from toolbar */
+table.roomy-table-stretch,
+div:has(> table.roomy-table-stretch) {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 100% !important;
+  box-sizing: border-box !important;
+}
+table.roomy-table-nowrap :is(th, td) {
+  white-space: nowrap !important;
+}
 
 /* ---------- Expanded table overlay ---------- */
 .roomy-ov {

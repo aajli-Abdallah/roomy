@@ -60,7 +60,7 @@ html[data-roomy-wrap] :is(model-response, .conversation-container) :is(pre, pre 
   overflow-wrap: anywhere !important;
 }
 
-/* ---------- Extra table spacing (in-page tables) ----------
+/* ---------- Extra table spacing & auto-fit (in-page tables) ----------
  * Cell padding keeps text off the borders; block margin keeps the table
  * away from the paragraphs above and below it. Toggle: popup > Extra table spacing. */
 html[data-roomy-space] :is(model-response, .conversation-container) table {
@@ -68,4 +68,33 @@ html[data-roomy-space] :is(model-response, .conversation-container) table {
 }
 html[data-roomy-space] :is(model-response, .conversation-container) table :is(th, td) {
   padding: 10px 16px !important;
+}
+
+/* ---------- Auto-fit tables & stretch table scroll wrappers ----------
+ * Fixes Gemini's narrow inner table-container div and unnecessary slider when
+ * there is plenty of room across the conversation column.
+ * Uses ID-level specificity bump (:not(#_)) to defeat Gemini's native @scope rules. */
+html[data-roomy-table-fit]:not(#_) :is(model-response, .conversation-container, main) :is(
+  .table-container,
+  .table-wrapper,
+  div[class*="table-container"],
+  div[class*="table-wrapper"],
+  div:has(> table)
+) {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  display: block !important;
+  overflow-x: auto !important;
+}
+html[data-roomy-table-fit]:not(#_) :is(model-response, .conversation-container, main) table {
+  width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+  box-sizing: border-box !important;
+}
+/* Ensure individual table cells don't have rigid min-widths forcing a scrollbar */
+html[data-roomy-table-fit]:not(#_) :is(model-response, .conversation-container, main) table :is(th, td) {
+  word-break: break-word;
+  overflow-wrap: break-word;
 }

@@ -43,7 +43,7 @@ html[data-roomy-wrap] main :is(pre, pre code) {
   overflow-wrap: anywhere !important;
 }
 
-/* ---------- Extra table spacing (in-page tables) ----------
+/* ---------- Extra table spacing & auto-fit (in-page tables) ----------
  * Cell padding keeps text off the borders; block margin keeps the table
  * away from the paragraphs above and below it. Toggle: popup > Extra table spacing. */
 html[data-roomy-space] main table {
@@ -51,4 +51,24 @@ html[data-roomy-space] main table {
 }
 html[data-roomy-space] main table :is(th, td) {
   padding: 10px 16px !important;
+}
+
+/* ---------- Auto-fit tables & stretch table scroll wrappers ---------- */
+html[data-roomy-table-fit] main :is(
+  .table-container,
+  .table-wrapper,
+  div[class*="table-container"],
+  div[class*="table-wrapper"],
+  div:has(> table)
+) {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html[data-roomy-table-fit] main table {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  table-layout: auto !important;
+  box-sizing: border-box !important;
 }

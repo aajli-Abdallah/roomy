@@ -22,6 +22,7 @@ function render(s) {
   sliderOut.textContent = `${s.customPx} px`;
   $("#sliderBox").classList.toggle("active", s.mode === "custom");
   $("#tableTools").checked = s.tableTools;
+  $("#tableFit").checked = s.tableFit;
   $("#zebra").checked = s.zebra;
   $("#tableSpace").checked = s.tableSpace;
   $("#wrapCode").checked = s.wrapCode;
@@ -60,6 +61,7 @@ slider.addEventListener("input", () => {
 });
 
 $("#tableTools").addEventListener("change", (e) => update({ tableTools: e.target.checked }));
+$("#tableFit").addEventListener("change", (e) => update({ tableFit: e.target.checked }));
 $("#zebra").addEventListener("change", (e) => update({ zebra: e.target.checked }));
 $("#tableSpace").addEventListener("change", (e) => update({ tableSpace: e.target.checked }));
 $("#wrapCode").addEventListener("change", (e) => update({ wrapCode: e.target.checked }));

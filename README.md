@@ -1,80 +1,128 @@
-# Roomy: Wide AI Chats — v3.0.7
+# Roomy: Wide AI Chats
 
-One extension that gives ChatGPT and Gemini chats more room, with small tools for tables and code.
-Works on `chatgpt.com`, `chat.openai.com` and `gemini.google.com`.
+<p align="center">
+  <strong>Widen ChatGPT and Gemini chats, control table widths, and inspect structured data with zero friction.</strong>
+</p>
 
-## Install
-1. **Remove the two older extensions first** (*ChatGPT Wide View* and *Gemini-resizer*). Roomy replaces
-   both, and running them together would double up the toolbars and fight over the `Alt+Shift+W` shortcut.
-2. Unzip and keep the `roomy` folder somewhere permanent.
-3. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and pick the folder.
-4. Reload any open ChatGPT / Gemini tabs.
+<p align="center">
+  <a href="https://github.com/aajli-Abdallah/roomy/releases/tag/v3.0.8"><img src="https://img.shields.io/badge/Release-v3.0.8-blue.svg" alt="Release v3.0.8" /></a>
+  <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Brave-success.svg" alt="Platform" />
+  <img src="https://img.shields.io/badge/Manifest-MV3-orange.svg" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/Privacy-100%25%20Offline%20%7C%20Zero%20Telemetry-green.svg" alt="Privacy" />
+  <img src="https://img.shields.io/badge/License-Copyright%20%C2%A9%202026%20AAJLI%20Abdallah-lightgrey.svg" alt="License" />
+</p>
 
-Settings start fresh (a new extension can't read the old ones' storage).
+---
 
-## Features
-**Width** (saved separately for each site, so ChatGPT and Gemini can differ)
-- Presets: Normal / Wide / Extra wide / Full width, plus a **custom width slider** (600–2400 px).
-- **Keyboard shortcut** `Alt+Shift+W` cycles the presets for whichever site the current tab is on, and a
-  small toast confirms the change. Change it at `chrome://extensions/shortcuts` or via the popup's *Change* link.
-- The prompt box widens together with the conversation.
+## 💡 Value Proposition & Pitch
 
-**Tables** (hover any table in an answer)
-- **⤢ Expand**: full-screen view with a sticky header row and an optional frozen first column. Esc closes it.
-- **CSV / Excel / MD**: copy the table. *Excel* is tab-separated, so it pastes cell-by-cell into Excel or
-  Google Sheets whatever your regional list separator is (some locales use `;` for CSV).
-- **Row highlight & stripes**: optional zebra rows and hover highlight.
-- **Site logos in links**: in the Expand view, favicons/logos are shrunk to text height instead of their natural
-  size, and a **Site icons** checkbox (shown only when the table has icons) hides them completely; it remembers your choice.
-  Copying a table never includes icons or icon-font text such as `open_in_new`.
-- **Extra table spacing** (on by default): more padding inside cells so text doesn't hug the borders, and
-  space above and below the table so it doesn't touch the paragraphs around it.
-- On Gemini the toolbar sits at the table's top-left (clear of Gemini's own actions on the right); on
-  ChatGPT it sits top-right.
+AI chat interfaces like **ChatGPT** and **Gemini** artificially constrict messages into narrow reading columns and clamp tables inside miniature scroll boxes. When an answer outputs a wide comparison table, text wraps onto 10+ lines or forces a horizontal slider even when the browser has ample unused screen width.
 
-**Code**
-- **Wrap long code lines** (off by default) removes horizontal scrolling in code blocks.
+**Roomy** eliminates these artificial constraints. It gives you full control over conversation width, auto-fits narrow table containers, allows in-page table stretching and text un-wrapping, and provides one-click export (CSV, Excel, Markdown) and full-screen inspection. 100% client-side, zero analytics, zero external network requests.
 
-**Popup**: pick the site tab at the top (it opens on the site you're currently viewing). A status line shows
-whether Roomy is active on the current tab and how wide answers are.
+---
 
-## How the width fix works
-Each site has its own rules, plus a shared safety net.
-- **ChatGPT**: overrides ChatGPT's width CSS variable and known `max-w-*` classes inside `<main>`.
-- **Gemini**: Gemini caps its column at roughly 760px and pins response markdown (~708px) and code blocks
-  (~740px) with native CSS `@scope` rules, which is why simple hacks widen your messages but leave answers
-  narrow. Roomy overrides those known containers and children.
-- **Both**: Roomy also measures the real layout at runtime and tags any remaining px-capped ancestor, so it
-  keeps working if a site renames a class or element.
+## 📖 Table of Contents
 
-If widening stops working, open the popup and read the status line (it reports measured answer width), then
-right-click an answer > Inspect and look for an ancestor with a `max-width` in pixels.
+- [💡 Highlights & Principles](#-highlights--principles)
+- [🎯 Key Features](#-key-features)
+- [🎨 Design & User Experience](#-design--user-experience)
+- [🔒 Privacy & Offline First](#-privacy--offline-first)
+- [🏗️ Technical Architecture](#-technical-architecture)
+- [📥 Installation](#-installation)
+- [📦 Changelog & Releases](#-changelog--releases)
+- [👤 Author](#-author)
 
-## Sticky headers
-Sticky header / frozen column live in the **Expand** view on purpose: inside a chat page, tables sit in their
-own horizontal scroll box, where sticky headers can't follow the page scroll.
+---
 
-## Adding another site
-The engine is shared. A new site needs: an entry in `SITES` (`shared.js`), an adapter in `content.js`
-(which elements to scan, which tables get the toolbar), a `css/<site>.css` file, and a `content_scripts`
-entry plus host permission in `manifest.json`.
+## 💡 Highlights & Principles
 
-## Privacy
-No network requests and no data collection. Settings live in `chrome.storage.sync` (synced across your Chrome
-profile). A small cache key `roomy-cache` is kept in each site's localStorage only to avoid a layout flash on
-load. Permissions: `storage`, plus access to chatgpt.com, chat.openai.com and gemini.google.com only. The
-content script never writes HTML into the page (Gemini enforces Trusted Types); it uses safe DOM APIs only.
+- **100% Offline & Private**: Zero external API calls, zero analytics or telemetry, no background network traffic.
+- **Dynamic Adaptability**: Works across ChatGPT (`chatgpt.com`, `chat.openai.com`) and Gemini (`gemini.google.com`) with dedicated per-site styling and layout engines.
+- **In-Page Table Dominance**: Auto-expands cramped table wrappers, eliminates unnecessary sliders, and provides on-demand in-page stretching.
+- **Zero-Dependency & Non-Destructive**: Safe DOM mutations compatible with Gemini's Trusted Types and ChatGPT's React lifecycle.
 
-## Changelog
-**3.0.7** — Expand view: site logos/favicons in links are capped to text height (they rendered at full size
-because the site's sizing classes are stripped from the copy); new *Site icons* checkbox to hide them; copied
-CSV / Excel / Markdown no longer pick up icon-font text. A link that holds only a logo gets a text label
-(alt text, else the site's domain) so it never disappears when icons are hidden.
+---
 
-**3.0.6** — new *Extra table spacing* option (default on): roomier cell padding and vertical margin for
-in-page tables on both sites. To update from 3.0.5, replace the files in your `roomy` folder, click the
-reload icon on the extension card, then reload your ChatGPT / Gemini tabs.
+## 🎯 Key Features
 
-**3.0.5** — merged *ChatGPT Wide View* 2.0.0 and *Gemini-resizer* 3.0.0 into one extension with a
-per-site adapter design; per-site settings; site tabs in the popup; the shortcut now acts on the current
-site; consistent table toolbar / expand view / toast across both sites.
+### 🖥️ Conversation Width Management
+- **Presets**: Normal, Wide (1300px), Extra wide (1800px), and Full width (100%).
+- **Custom Slider**: Fine-tune conversation width between 600px and 2400px.
+- **Keyboard Shortcut**: `Alt+Shift+W` instantly cycles width modes on the active tab with visual toast confirmation.
+- **Synced Width**: The input/prompt box automatically expands to match the conversation column.
+
+### 📊 In-Page & Expanded Table Superpowers
+- **Auto-Fit & Slider Elimination (v3.0.8)**: Automatically stretches narrow wrapper containers (`.table-container`, `div:has(> table)`) so tables fit the full conversation width without premature horizontal scrollbars.
+- **↔ Stretch**: Toggle individual in-page tables to 100% full width directly from the hover toolbar.
+- **⇄ No wrap**: Stop cell text from breaking into dozens of vertical lines; preserves clean horizontal rows with scroll.
+- **⤢ Expand View**: Full-screen modal with sticky headers, sticky first column, row counts, and site icon toggles.
+- **Instant Export**: Copy any table directly to **CSV**, **Excel** (tab-delimited, perfect for Google Sheets and Excel), or formatted **Markdown**.
+
+### 💻 Code Blocks & Spacing
+- **Wrap Long Code**: Prevent horizontal scrollbars inside `pre` / `code` blocks on demand.
+- **Extra Table Spacing**: Clean cell padding and vertical spacing separating tables from text paragraphs.
+
+---
+
+## 🎨 Design & User Experience
+
+- **Floating Ergonomic Toolbar**: Appears smoothly when hovering over any conversation table without interfering with streaming responses.
+- **Dark & Light Mode Harmony**: Automatically matches the host page's color scheme and contrast.
+- **Status Indicator**: Real-time readout in the popup displaying active width and hook status.
+
+---
+
+## 🔒 Privacy & Offline First
+
+Roomy operates entirely inside your local browser instance:
+- **0 Network Requests**: All scripts, styles, and SVGs are local.
+- **0 Telemetry / Tracking**: No usage stats, cookies, or remote pings.
+- **Safe Persistence**: Settings are saved locally via `chrome.storage.sync` and cached in `localStorage` to eliminate layout flashes on initial render.
+
+---
+
+## 🏗️ Technical Architecture
+
+- **Manifest**: Manifest V3 (MV3) with Service Worker background script.
+- **Styling Architecture**: Scoped site-level CSS (`chatgpt.css`, `gemini.css`, `common.css`) combined with runtime layout measurement to withstand host redesigns.
+- **Security**: Trusted Types compliant DOM creation; strict sanitization on cloned table overlays.
+
+---
+
+## 📥 Installation
+
+1. Download or clone this repository.
+2. Open Chrome, Edge, or Brave and navigate to `chrome://extensions`.
+3. Enable **Developer mode** (top right toggle).
+4. Click **Load unpacked** and select the `roomy` directory.
+5. Reload any active ChatGPT or Gemini tabs.
+
+---
+
+## 📦 Changelog & Releases
+
+See the latest updates on [GitHub Releases](https://github.com/aajli-Abdallah/roomy/releases).
+
+- **v3.0.8**:
+  - **Auto-fit & stretch table containers**: Solved Gemini and ChatGPT's narrow inner div wrappers that produced unwanted horizontal sliders despite available screen space.
+  - **In-page "↔ Stretch" button**: Hover toolbar button to stretch any table across the wide container.
+  - **In-page "⇄ No wrap" button**: Keep cell text on single clean lines to prevent tall, messy multi-line rows.
+  - **Popup toggle**: Added *Auto-fit & stretch in-page tables* setting (enabled by default).
+- **v3.0.7**:
+  - Expand view: Capped site logos/favicons in links to text height; new *Site icons* toggle; stripped icon ligatures from clipboard exports.
+- **v3.0.6**:
+  - Extra table spacing option for enhanced cell padding and block margins.
+- **v3.0.5**:
+  - Unified ChatGPT Wide View and Gemini-resizer into Roomy with per-site adapter architecture.
+
+---
+
+## 👤 Author
+
+**AAJLI Abdallah**  
+- 📧 Email: [ingenieur.aajli@gmail.com](mailto:ingenieur.aajli@gmail.com)  
+- 🐙 GitHub: [@aajli-Abdallah](https://github.com/aajli-Abdallah)  
+- 🌐 Website: [aajli.com](https://aajli.com)  
+
+© 2026 AAJLI Abdallah. All rights reserved.

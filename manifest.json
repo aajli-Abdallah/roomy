@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Roomy: Wide AI Chats",
-  "version": "3.0.7",
+  "version": "3.0.8",
   "description": "Widen ChatGPT and Gemini chats, cycle widths with a shortcut, and get table tools (expand, copy as CSV / Excel / Markdown).",
   "permissions": ["storage"],
   "host_permissions": [
